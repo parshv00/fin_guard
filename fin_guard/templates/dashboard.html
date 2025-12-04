@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  /* Small helper styles just for the dashboard */
+  .chart-box {
+    position: relative;
+    height: 260px;
+  }
+
+  .chart-box-lg {
+    position: relative;
+    height: 280px;
+  }
+
+  .card-metric h2 {
+    font-size: 2rem;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 767.98px) {
+    .chart-box,
+    .chart-box-lg {
+      height: 220px;
+    }
+  }
+</style>
+
+<div class="container mt-4">
+  <h2>Dashboard</h2>
+
+  <!-- Stats Cards -->
+  <div class="row mt-3 g-3">
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-primary shadow-sm card-metric">
+        <div class="card-body">
+          <h5 class="card-title">Total Transactions</h5>
+          <h2>{{ total_tx }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-danger shadow-sm card-metric">
+        <div class="card-body">
+          <h5 class="card-title">Open Anomalies</h5>
+          <h2>{{ open_anomalies }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-success shadow-sm card-metric">
+        <div class="card-body">
+          <h5 class="card-title">Resolved Anomalies</h5>
+          <h2>{{ resolved_anomalies }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-dark bg-warning shadow-sm card-metric">
+        <div class="card-body">
+          <h5 class="card-title">High Severity (Open)</h5>
+          <h2>{{ high_open }}</h2>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Risk gauge + Pie + Summary in one row -->
+  <div class="row mt-4 g-3">
+
+    <!-- Risk Gauge -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+          <h5 class="card-title">Overall Risk Score</h5>
+          <div class="chart-box mb-2">
+            <canvas id="riskGauge"></canvas>
+          </div>
+          <h3>{{ risk_score }}</h3>
+          <p class="text-muted mb-0" style="font-size: 0.85rem;">
+            0 = Safe, 100 = Very High Risk<br>
+            Based on open &amp; high-severity anomalies.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Anomalies by Type</h5>
+          {% if anomalies_by_type %}
+            <div class="chart-box">
+              <canvas id="typeChart"></canvas>
+            </div>
+          {% else %}
+            <p class="text-muted">No anomaly data available yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Summary</h5>
+          <ul class="list-group list-group-flush">
+            {% if anomalies_by_type %}
+              {% for t, c in anomalies_by_type.items() %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <strong>{{ t }}</strong>
+                  <span class="badge bg-primary rounded-pill">{{ c }}</span>
+                </li>
+              {% endfor %}
+            {% else %}
+              <li class="list-group-item">No anomalies recorded.</li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Line chart: anomalies over time -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Anomalies Over Time</h5>
+          {% if anomalies_chart_data %}
+            <div class="chart-box-lg">
+              <canvas id="lineChart"></canvas>
+            </div>
+          {% else %}
+            <p class="text-muted">No time-series data available yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if anomalies_by_type %}
+<script>
+  const typeData = {{ anomalies_by_type | tojson }};
+  const labels = Object.keys(typeData);
+  const values = Object.values(typeData);
+
+  const ctx = document.getElementById('typeChart').getContext('2d');
+  new Chart(ctx, {
+      type: 'pie',
+      data: {
+          labels: labels,
+          datasets: [{
+              data: values,
+              backgroundColor: [
+                  '#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff'
+              ]
+          }]
+      },
+      options: {
+          maintainAspectRatio: false,
+          responsive: true,
+          plugins: {
+              legend: { position: 'bottom' }
+          }
+      }
+  });
+</script>
+{% endif %}
+
+{% if anomalies_chart_data %}
+<script>
+  const timeData = {{ anomalies_chart_data | tojson }};
+  const timeLabels = Object.keys(timeData);
+  const timeValues = Object.values(timeData);
+
+  const lineCtx = document.getElementById('lineChart').getContext('2d');
+
+  new Chart(lineCtx, {
+      type: 'line',
+      data: {
+          labels: timeLabels,
+          datasets: [{
+              label: 'Anomalies per Day',
+              data: timeValues,
+              borderColor: '#36a2eb',
+              borderWidth: 2,
+              fill: false,
+              tension: 0.2
+          }]
+      },
+      options: {
+          maintainAspectRatio: false,
+          responsive: true,
+          plugins: {
+              legend: {
+                  position: 'bottom'
+              }
+          },
+          scales: {
+              y: {
+                  beginAtZero: true,
+                  ticks: { precision: 0 }
+              }
+          }
+      }
+  });
+</script>
+{% endif %}
+
+{% if risk_score is not none %}
+<script>
+  const riskScore = {{ risk_score }};
+  const gaugeCtx = document.getElementById('riskGauge').getContext('2d');
+
+  new Chart(gaugeCtx, {
+      type: 'doughnut',
+      data: {
+          labels: ['Risk', 'Remaining'],
+          datasets: [{
+              data: [riskScore, 100 - riskScore],
+              borderWidth: 0,
+              backgroundColor: ['#ff4d4f', '#e9ecef'],
+          }]
+      },
+      options: {
+          rotation: -90 * Math.PI / 180,
+          circumference: 180 * Math.PI / 180,
+          cutout: '70%',
+          maintainAspectRatio: false,
+          plugins: {
+              legend: { display: false },
+              tooltip: { enabled: false }
+          }
+      }
+  });
+</script>
+{% endif %}
+
+{% endblock %}

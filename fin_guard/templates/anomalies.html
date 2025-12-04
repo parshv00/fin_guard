@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Anomalies</h2>
+
+<!-- Search + Export row -->
+<div class="d-flex align-items-center mt-2 mb-3 flex-wrap gap-2">
+    <form method="GET" class="d-flex flex-grow-1" style="max-width: 400px;">
+        <input type="text" name="search" class="form-control me-2"
+               placeholder="Search anomalies..."
+               value="{{ search }}">
+
+        {% if status %}
+            <input type="hidden" name="status" value="{{ status }}">
+        {% endif %}
+        {% if severity %}
+            <input type="hidden" name="severity" value="{{ severity }}">
+        {% endif %}
+
+        <button class="btn btn-primary">Search</button>
+    </form>
+
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('export_anomalies', status=status, severity=severity, search=search) }}">
+        Export CSV
+    </a>
+</div>
+
+
+
+    <!-- Filters -->
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <div class="btn-group me-3">
+            <a href="{{ url_for('anomalies') }}"
+               class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                All
+            </a>
+            <a href="{{ url_for('anomalies', status='OPEN') }}"
+               class="btn btn-sm {% if status == 'OPEN' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Open
+            </a>
+            <a href="{{ url_for('anomalies', status='RESOLVED') }}"
+               class="btn btn-sm {% if status == 'RESOLVED' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Resolved
+            </a>
+        </div>
+
+        <div class="btn-group">
+            <a href="{{ url_for('anomalies', status=status) }}"
+               class="btn btn-sm {% if not severity %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                Any severity
+            </a>
+            <a href="{{ url_for('anomalies', status=status, severity='HIGH') }}"
+               class="btn btn-sm {% if severity == 'HIGH' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                High
+            </a>
+            <a href="{{ url_for('anomalies', status=status, severity='MEDIUM') }}"
+               class="btn btn-sm {% if severity == 'MEDIUM' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                Medium
+            </a>
+            <a href="{{ url_for('anomalies', status=status, severity='LOW') }}"
+               class="btn btn-sm {% if severity == 'LOW' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                Low
+            </a>
+        </div>
+    </div>
+
+    {% if anomalies and anomalies|length > 0 %}
+        <table class="table table-striped mt-3">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Details / Reason</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in anomalies %}
+                    <tr
+                        {% if a.severity == 'HIGH' %} class="table-danger"
+                        {% elif a.severity == 'MEDIUM' %} class="table-warning"
+                        {% endif %}
+                    >
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            {% if a.transaction and a.transaction.tx_date %}
+                                {{ a.transaction.tx_date.strftime("%Y-%m-%d") }}
+                            {% endif %}
+                        </td>
+                        <td>{{ a.transaction.description if a.transaction else "" }}</td>
+                        <td>
+                            {% if a.transaction %}
+                                {{ "%.2f"|format(a.transaction.amount) }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ a.details }}</td>
+                        <td>{{ a.anomaly_type }}</td>
+
+                        <!-- Severity badge -->
+                        <td>
+                            {% if a.severity == 'HIGH' %}
+                                <span class="badge bg-danger">HIGH</span>
+                            {% elif a.severity == 'MEDIUM' %}
+                                <span class="badge bg-warning text-dark">MEDIUM</span>
+                            {% else %}
+                                <span class="badge bg-secondary">LOW</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Status -->
+                        <td>{{ a.status }}</td>
+
+                        <!-- Action -->
+                        <td>
+                            <!-- View details button (opens modal) -->
+                            <button type="button"
+                                    class="btn btn-sm btn-info me-1"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#anomalyModal{{ a.id }}">
+                                View
+                            </button>
+
+                            {% if a.status != "RESOLVED" %}
+                                <form action="{{ url_for('resolve_anomaly', anomaly_id=a.id) }}"
+                                      method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Mark Resolved
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">Done</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- POPUP MODAL FOR THIS ANOMALY -->
+                    <div class="modal fade" id="anomalyModal{{ a.id }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+
+                          <div class="modal-header">
+                            <h5 class="modal-title">Anomaly Details (#{{ a.id }})</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+
+                          <div class="modal-body">
+                            <h6>Transaction Info</h6>
+                            <p><strong>Date:</strong>
+                                {% if a.transaction and a.transaction.tx_date %}
+                                    {{ a.transaction.tx_date.strftime("%Y-%m-%d") }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                            <p><strong>Description:</strong>
+                                {{ a.transaction.description if a.transaction else "N/A" }}
+                            </p>
+                            <p><strong>Amount:</strong>
+                                {% if a.transaction %}
+                                    {{ "%.2f"|format(a.transaction.amount) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                            <p><strong>Category:</strong>
+                                {{ a.transaction.category if a.transaction else "N/A" }}
+                            </p>
+                            <p><strong>Merchant:</strong>
+                                {{ a.transaction.merchant if a.transaction else "N/A" }}
+                            </p>
+                            <hr>
+                            <h6>Anomaly Info</h6>
+                            <p><strong>Type:</strong> {{ a.anomaly_type }}</p>
+                            <p><strong>Severity:</strong> {{ a.severity }}</p>
+                            <p><strong>Status:</strong> {{ a.status }}</p>
+                            <p><strong>Details:</strong> {{ a.details }}</p>
+                            <p><strong>Score:</strong>
+                                {% if a.score is not none %}
+                                    {{ "%.2f"|format(a.score) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                            <p><strong>Created at:</strong>
+                                {% if a.created_at %}
+                                    {{ a.created_at.strftime("%Y-%m-%d %H:%M") }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                          </div>
+
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                    <!-- END MODAL -->
+
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="mt-3">No anomalies detected for this filter.</p>
+    {% endif %}
+</div>
+{% endblock %}

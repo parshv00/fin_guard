@@ -1,0 +1,54 @@
+date,description,category,merchant,account,amount
+01-10-2025,Salary Credit,INCOME,CompanyX,Savings,55000
+02-10-2025,Coffee,FOOD,Cafe Mocha,Card,160
+02-10-2025,Uber Ride,TRAVEL,Uber,Card,220
+03-10-2025,Groceries,FOOD,Big Bazaar,Card,2450
+04-10-2025,Electricity Bill,UTILITIES,ElectricCo,Savings,1800
+04-10-2025,Snacks,FOOD,FoodCourt,Card,120
+05-10-2025,Online Movie Subscription,ENTERTAINMENT,Netflix,Card,499
+06-10-2025,Mobile Recharge,UTILITIES,Airtel,Card,299
+07-10-2025,ATM Withdrawal,CASH,ATM-SBI,Savings,5000
+07-10-2025,Petrol,TRANSPORT,HP Petrol,Card,950
+08-10-2025,New Shoes,SHOPPING,Adidas Store,Card,6500
+08-10-2025,Train Ticket,TRAVEL,IRCTC,Card,780
+09-10-2025,Groceries,FOOD,Big Bazaar,Card,2300
+09-10-2025,Lunch,FOOD,Mehfil Restaurant,Card,310
+10-10-2025,Online Course,EDUCATION,Coursera,Card,3600
+10-10-2025,Snacks,FOOD,FoodCourt,Card,140
+11-10-2025,WiFi Bill,UTILITIES,JioFiber,Savings,999
+11-10-2025,Bus Pass,TRANSPORT,TSRTC,Card,550
+12-10-2025,Doctor Visit,HEALTH,City Hospital,Card,1200
+12-10-2025,Medicine,HEALTH,MedPlus,Card,650
+13-10-2025,Travel Bag,SHOPPING,Wildcraft,Card,4200
+13-10-2025,Snacks,FOOD,Tea Point,Card,90
+14-10-2025,Gift Shopping,GIFTS,Archies,Card,2150
+14-10-2025,Donation,CHARITY,Helping Hands,Savings,500
+15-10-2025,Cinema Tickets,ENTERTAINMENT,PVR Cinemas,Card,750
+15-10-2025,Parking Fee,TRANSPORT,ParkingLot,Card,60
+16-10-2025,Gym Membership,FITNESS,FitnessPro,Savings,2000
+16-10-2025,Tea,FOOD,Cafe Mocha,Card,80
+17-10-2025,Groceries,FOOD,Big Bazaar,Card,2600
+17-10-2025,Online Shopping,SHOPPING,Amazon,Card,1750
+18-10-2025,Barber Shop,PERSONAL,Hair Studio,Card,350
+18-10-2025,Taxi Ride,TRAVEL,Ola,Card,260
+19-10-2025,Birthday Cake,FOOD,Mio Amore,Card,890
+19-10-2025,Pet Food,PETS,PetStore,Card,1100
+20-10-2025,Electric Guitar,SHOPPING,MusicWorld,Card,28500
+20-10-2025,Lunch,FOOD,Mehfil Restaurant,Card,330
+21-10-2025,Online Ads,BUSINESS,Google Ads,Savings,1500
+21-10-2025,Coffee,FOOD,Cafe Mocha,Card,150
+22-10-2025,Gas Cylinder,UTILITIES,BharatGas,Savings,1050
+22-10-2025,Groceries,FOOD,DMart,Card,1700
+23-10-2025,Flight Ticket,TRAVEL,IndiGo,Card,8500
+23-10-2025,ATM Withdrawal,CASH,ATM-SBI,Savings,7000
+24-10-2025,Laptop Purchase,ELECTRONICS,Apple Store,Card,95000
+24-10-2025,Pen Drive,ELECTRONICS,Croma,Card,650
+25-10-2025,Dog Grooming,PETS,PetCare,Card,850
+25-10-2025,Lunch,FOOD,Burger King,Card,420
+26-10-2025,Charity Donation,CHARITY,NGO Trust,Savings,700
+26-10-2025,New Merchant Test,MISC,UnknownVendor,Card,23000
+27-10-2025,Digital Book,EDUCATION,Amazon Kindle,Card,399
+28-10-2025,Headphones,SHOPPING,JBL Store,Card,3200
+29-10-2025,Snacks,FOOD,FoodCourt,Card,130
+30-10-2025,Luxury Watch,SHOPPING,Rolex Store,Card,155000
+31-10-2025,Lunch,FOOD,Mehfil Restaurant,Card,340
